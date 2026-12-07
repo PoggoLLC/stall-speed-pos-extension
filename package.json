@@ -1,0 +1,26 @@
+{
+  "name": "speed-pos",
+  "type": "module",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "stall-extensions dev",
+    "build": "stall-extensions build",
+    "check": "stall-extensions check",
+    "types": "stall-extensions types",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "@use-stall/extensions": "0.1.1",
+    "@use-stall/icons": "0.2.4",
+    "@use-stall/types": "0.11.4",
+    "@use-stall/ui": "0.2.5",
+    "framer-motion": "12.34.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "react-router-dom": "7.13.0",
+    "sonner": "2.0.7",
+    "typescript": "5.9.3"
+  }
+}

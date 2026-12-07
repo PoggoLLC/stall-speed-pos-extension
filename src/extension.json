@@ -1,0 +1,93 @@
+{
+  "$schema": "../node_modules/@use-stall/extensions/schema/extension.schema.json",
+  "id": "speed-pos",
+  "name": "Speed POS",
+  "description": "Charge an amount, take payments for orders, refund orders and payments, and add customers and notes to orders",
+  "keywords": [
+    "pos",
+    "charge",
+    "payments",
+    "refunds",
+    "orders"
+  ],
+  "icon": "/assets/icon.png",
+  "color": "#16A34A",
+  "version": "0.0.1",
+  "host": "2026-12",
+  "authors": [
+    "Stall"
+  ],
+  "entrypoint": {
+    "id": "home",
+    "type": "page"
+  },
+  "scopes": [
+    "orders:write",
+    "payments:write",
+    "refunds:write",
+    "customers:write"
+  ],
+  "widgets": [
+    {
+      "id": "charge",
+      "title": "Charge amount",
+      "icon": "StDialPad",
+      "type": "action",
+      "configs": {
+        "value_handler": "",
+        "badge_handler": "",
+        "required_permission": "payments:create",
+        "on_click": { "type": "navigate", "value": "/charge" }
+      }
+    },
+    {
+      "id": "refund",
+      "title": "Refund",
+      "icon": "StRefund",
+      "type": "action",
+      "configs": {
+        "value_handler": "",
+        "badge_handler": "",
+        "required_permission": "refunds:create",
+        "on_click": { "type": "navigate", "value": "/refund" }
+      }
+    },
+    {
+      "id": "gross",
+      "title": "Gross sales today",
+      "icon": "",
+      "type": "value",
+      "configs": {
+        "value_handler": "gross",
+        "badge_handler": "",
+        "required_permission": "",
+        "on_click": { "type": "none", "value": "" }
+      }
+    },
+    {
+      "id": "net",
+      "title": "Net sales today",
+      "icon": "",
+      "type": "value",
+      "configs": {
+        "value_handler": "net",
+        "badge_handler": "",
+        "required_permission": "",
+        "on_click": { "type": "none", "value": "" }
+      }
+    },
+    {
+      "id": "outstanding",
+      "title": "Outstanding payments",
+      "icon": "",
+      "type": "value",
+      "configs": {
+        "value_handler": "outstanding",
+        "badge_handler": "",
+        "required_permission": "payments:create",
+        "on_click": { "type": "navigate", "value": "/pay" }
+      }
+    }
+  ],
+  "endpoints": {}
+}
