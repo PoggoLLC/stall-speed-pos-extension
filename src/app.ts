@@ -20,7 +20,6 @@ const app: StallExtension = {
     { index: false, id: "pay", ui: "pay" },
     { index: false, id: "refund", ui: "refund" },
     { index: false, id: "note", ui: "note" },
-    { index: false, id: "customer", ui: "customer" },
   ],
   lookup: LOOK_UP,
   handlers: {

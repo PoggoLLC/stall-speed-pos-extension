@@ -95,8 +95,6 @@ const order_id = (item: Row) => `id=${encodeURIComponent(item.id)}`;
 
 const PAY = go("pay", "Pay for order", (item) => page("pay", order_id(item)), (item) => !item.closed && item.due > CENT);
 
-const CUSTOMER = go("customer", "Add customer", (item) => page("customer", order_id(item)), (item) => !item.closed);
-
 const NOTE = go("note", "Add note", (item) => page("note", order_id(item)), () => true);
 
 const CHARGE: ExtensionLookupAction = {
@@ -128,7 +126,7 @@ export const LOOK_UP: ExtensionLookupGroup[] = [
     filters: [],
     sorting: { key: "created_at", order: "desc" },
     keys: { ...ORDER_KEYS, right: { value: "{{due_text}}", format: "string" } },
-    actions: [PAY, CUSTOMER, NOTE, CHARGE],
+    actions: [PAY, NOTE, CHARGE],
   },
   {
     id: "refunds",

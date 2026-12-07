@@ -6,7 +6,7 @@
   "keywords": ["pos", "charge", "payments", "refunds", "orders"],
   "icon": "/assets/icon.png",
   "color": "#606c38",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "host": "2026-12",
   "authors": ["Stall"],
   "entrypoint": {
@@ -17,8 +17,7 @@
     "orders:write",
     "payments:write",
     "payment_methods",
-    "refunds:write",
-    "customers:write"
+    "refunds:write"
   ],
   "widgets": [
     {

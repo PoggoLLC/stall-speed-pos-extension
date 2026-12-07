@@ -1,8 +1,7 @@
 import { describe, expect, test } from "bun:test";
-import type { UnifiedCustomerType, UnifiedOrderType, UnifiedPaymentCollectionType } from "@use-stall/types";
+import type { UnifiedOrderType, UnifiedPaymentCollectionType } from "@use-stall/types";
 import { charges, entries, entry_of, is_orderless } from "../src/lib/ledger";
 import { outstanding, sales, start_of_day } from "../src/lib/stats";
-import { billing_of, customer_of, fill, problem, BLANK } from "../src/lib/customers";
 import { compact, figure, key, money } from "../src/lib/money";
 
 const RATES = { base: "USD", rates: { USD: 1, ZAR: 20 } };
@@ -101,32 +100,6 @@ describe("stats", () => {
   test("starts the day at local midnight", () => {
     const start = new Date(start_of_day(new Date(2026, 11, 6, 15, 30)));
     expect([start.getHours(), start.getMinutes(), start.getDate()]).toEqual([0, 0, 6]);
-  });
-});
-
-describe("customers", () => {
-  test("builds a customer with the same billing and shipping address", () => {
-    const customer = customer_of({ ...BLANK, first_name: " Amy ", email: "amy@example.com", country_code: "za" }, "c1", NOW);
-    expect(customer.first_name).toBe("Amy");
-    expect(customer.billing_address).toEqual(customer.shipping_address);
-    expect(customer.billing_address.country_code).toBe("ZA");
-    expect(customer.metadata.stall_offline_id).toBe("c1");
-  });
-
-  test("fills the address from a place", () => {
-    const place = { id: "1", name: "1 Long St", detail: "", address_1: "1 Long St", city: "Cape Town", province: "WC", postal_code: "8001", country_code: "ZA" };
-    expect(fill(BLANK, place)).toMatchObject({ address_1: "1 Long St", city: "Cape Town", postal_code: "8001" });
-  });
-
-  test("needs a name or company and a valid email", () => {
-    expect(problem(BLANK)).toBe("Enter a name or company");
-    expect(problem({ ...BLANK, company: "Acme", email: "nope" })).toBe("Enter a valid email");
-    expect(problem({ ...BLANK, first_name: "Amy" })).toBe("");
-  });
-
-  test("uses the customer's name when the billing address has none", () => {
-    const customer = { first_name: "Ben", last_name: "K", company_name: "", billing_address: { first_name: "", last_name: "", company: "" } } as unknown as UnifiedCustomerType;
-    expect(billing_of(customer)).toMatchObject({ first_name: "Ben", last_name: "K" });
   });
 });
 
