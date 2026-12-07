@@ -10,7 +10,6 @@ import Picker, { any } from "../../components/picker";
 import Empty from "../../components/empty";
 import Row from "../../components/row";
 import Search from "../../components/search";
-import { name_of } from "../../lib/ledger";
 import { message_of, useEntry } from "../../lib/data";
 import { billing_of, customer_of, display, matches, type Draft } from "../../lib/customers";
 import Create from "./create";
@@ -44,7 +43,7 @@ const Customer = ({ base_currency }: RuntimeProps) => {
 
   if (!id)
     return (
-      <Shell title="Add customer" subtitle="Pick an order to add a customer to." action={null} wide={false}>
+      <Shell title="Add customer" action={null} wide={false}>
         <Picker
           label="Total"
           amount={(item) => Number(item.order.total) || 0}
@@ -58,7 +57,7 @@ const Customer = ({ base_currency }: RuntimeProps) => {
 
   if (!entry)
     return (
-      <Shell title="Add customer" subtitle="" action={null} wide={false}>
+      <Shell title="Add customer" action={null} wide={false}>
         {entry === null ? <p className="text-sm text-muted-foreground">Order not found.</p> : <Pending text="Loading..." />}
       </Shell>
     );
@@ -96,18 +95,17 @@ const Customer = ({ base_currency }: RuntimeProps) => {
     }, "Couldn't add the customer");
 
   const country = /^[A-Za-z]{2}$/.test(session.location()?.country ?? "") ? String(session.location()?.country) : "";
-  const current = name_of(order);
   const title = `Order #${order.order_number}`;
 
   if (creating)
     return (
-      <Shell title="New customer" subtitle={title} action={null} wide={false}>
+      <Shell title="New customer" action={null} wide={false}>
         <Create busy={busy} country={country} onSave={create} onCancel={() => set_creating(false)} />
       </Shell>
     );
 
   return (
-    <Shell title={title} subtitle={current ? `Customer: ${current}` : "No customer yet"} action={null} wide={false}>
+    <Shell title={title} action={null} wide={false}>
       <Search value={query} onChange={set_query} placeholder="Search customers by name, email or phone" />
       <button
         type="button"

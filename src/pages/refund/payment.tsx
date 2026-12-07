@@ -73,18 +73,16 @@ const PaymentRefund = ({ id }: { id: string }) => {
     }
   };
 
-  const subtitle = payment
-    ? `${payment.payment_method?.name ?? "Payment"} · ${date(payment.created_at)}`
-    : "";
+  const title = payment ? date(payment.created_at) : "Refund charge";
 
   return (
-    <Shell title="Refund charge" subtitle={subtitle} action={null} wide={false}>
+    <Shell title={title} action={null} wide={false}>
       <p className="text-sm text-muted-foreground">
         Refund part or all of this charge. The money goes back the way it was paid, or by hand if the method can't refund.
       </p>
       <form onSubmit={submit} className="flex flex-col gap-4">
         <Field label="Amount" required hint="">
-          <Input value={amount} inputMode="decimal" onChange={(event) => set_amount(event.target.value)} className="h-11 rounded-xl" />
+          <Input value={amount} inputMode="decimal" onChange={(event) => set_amount(event.target.value)} className="h-11 rounded-10" />
         </Field>
         <Field label="Reason" required hint="">
           <Textarea
@@ -122,8 +120,8 @@ const PaymentRefund = ({ id }: { id: string }) => {
           />
         ) : null}
         {error || issue ? <p className="text-sm text-destructive">{error || issue}</p> : null}
-        <FancyButton type="submit" variant="primary" className="h-12 w-full" disabled={!ready || busy}>
-          {busy ? "Refunding..." : `Refund ${money(value, currency)}`}
+        <FancyButton type="submit" variant="primary" className="h-12 w-full font-medium" disabled={!ready || busy}>
+          {busy ? "Refunding..." : "Refund"}
         </FancyButton>
       </form>
     </Shell>

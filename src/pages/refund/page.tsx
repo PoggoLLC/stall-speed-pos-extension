@@ -2,6 +2,7 @@ import React from "react";
 import { useSearchParams } from "react-router-dom";
 import type { RuntimeProps } from "@use-stall/types";
 import Shell from "../../components/shell";
+import Tabs from "../../components/tabs";
 import Picker, { refundable } from "../../components/picker";
 import Empty from "../../components/empty";
 import Row from "../../components/row";
@@ -12,6 +13,11 @@ import OrderRefund from "./order";
 import PaymentRefund from "./payment";
 
 type Tab = "orders" | "payments";
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: "orders", label: "Orders" },
+  { id: "payments", label: "Charges" },
+];
 
 const Charges = ({ onPick }: { onPick: (id: string) => void }) => {
   const rows = useCharges();
@@ -65,19 +71,8 @@ const Refund = ({ base_currency }: RuntimeProps) => {
   if (payment) return <PaymentRefund id={payment} />;
 
   return (
-    <Shell title="Refund" subtitle="Refund an order, or a charge that has no order." action={null} wide={false}>
-      <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
-        {(["orders", "payments"] as Tab[]).map((item) => (
-          <button
-            key={item}
-            type="button"
-            onClick={() => set_tab(item)}
-            className={`h-9 rounded-lg text-sm font-medium ${tab === item ? "bg-background shadow-sm" : "text-muted-foreground"}`}
-          >
-            {item === "orders" ? "Orders" : "Charges"}
-          </button>
-        ))}
-      </div>
+    <Shell title="Refund" action={null} wide={false}>
+      <Tabs value={tab} options={TABS} onChange={set_tab} />
       {tab === "orders" ? (
         <Picker
           label="Refundable"

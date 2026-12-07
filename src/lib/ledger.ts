@@ -69,7 +69,7 @@ export const entry_of = (
   };
 };
 
-export const entries = (
+export const ledger = (
   orders: UnifiedOrderType[],
   payments: UnifiedPaymentCollectionType[],
   rates: Rates,
@@ -79,10 +79,14 @@ export const entries = (
     if (!payment.order_id || is_orderless(payment)) continue;
     by.set(payment.order_id, [...(by.get(payment.order_id) ?? []), payment]);
   }
-  return orders
-    .filter((order) => !is_closed(order))
-    .map((order) => entry_of(order, ids_of(order).flatMap((id) => by.get(id) ?? []), rates));
+  return orders.map((order) => entry_of(order, ids_of(order).flatMap((id) => by.get(id) ?? []), rates));
 };
+
+export const entries = (
+  orders: UnifiedOrderType[],
+  payments: UnifiedPaymentCollectionType[],
+  rates: Rates,
+) => ledger(orders.filter((order) => !is_closed(order)), payments, rates);
 
 export type Charge = { payment: UnifiedPaymentCollectionType; refunded: number; refundable: number };
 

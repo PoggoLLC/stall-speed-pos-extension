@@ -4,7 +4,6 @@ import { host } from "@use-stall/extensions/host";
 import type { RuntimeProps } from "@use-stall/types";
 import { FancyButton } from "@use-stall/ui";
 import { toast } from "sonner";
-import NoteDialog from "../../components/note";
 import Pending from "../../components/pending";
 import Shell from "../../components/shell";
 import Picker, { due } from "../../components/picker";
@@ -21,8 +20,6 @@ const PayOrder = ({ base_currency }: RuntimeProps) => {
   const id = params.get("id") ?? "";
   const entry = useEntry(id);
   const [value, set_value] = React.useState("");
-  const [note, set_note] = React.useState("");
-  const [noting, set_noting] = React.useState(false);
   const [busy, set_busy] = React.useState(false);
   const filled = React.useRef("");
 
@@ -34,7 +31,7 @@ const PayOrder = ({ base_currency }: RuntimeProps) => {
 
   if (!id)
     return (
-      <Shell title="Pay for order" subtitle="Pick an order to collect payment" action={null} wide={false}>
+      <Shell title="Pay for order" action={null} wide={false}>
         <Picker
           label="Due"
           amount={(item) => item.due}
@@ -48,7 +45,7 @@ const PayOrder = ({ base_currency }: RuntimeProps) => {
 
   if (!entry)
     return (
-      <Shell title="Pay for order" subtitle="" action={null} wide={false}>
+      <Shell title="Pay for order" action={null} wide={false}>
         {entry === null ? (
           <p className="text-sm text-muted-foreground text-center">Order not found.</p>
         ) : (
@@ -68,15 +65,15 @@ const PayOrder = ({ base_currency }: RuntimeProps) => {
       : amount > left + CENT
         ? `You can take up to ${money(left, currency)}`
         : "";
-  const half = round(left / 2);
-  const pills = [left, ...(half >= 1 && half < left ? [half] : [])];
+  const parts = [2, 3].map((by) => Math.round(left / by)).filter((item) => item >= 1 && item < left);
+  const pills = [...new Set([left, ...parts])];
   const name = name_of(order);
 
   const submit = async () => {
     if (issue || amount <= 0 || busy) return;
     set_busy(true);
     try {
-      const result = await pay({ order_id: order.id, amount, currency, note, done: () => navigate(-1) });
+      const result = await pay({ order_id: order.id, amount, currency, note: "", done: () => navigate(-1) });
       if (result.status === "pending") toast.info("The payment is pending. It will update once it settles.");
     } catch (error) {
       toast.error(message_of(error, "Couldn't start the payment"));
@@ -93,34 +90,15 @@ const PayOrder = ({ base_currency }: RuntimeProps) => {
           items={pills.map((item) => ({ label: money(item, currency), value: input_of(item), active: amount === item }))}
           onPick={set_value}
         />
-        {issue ? (
-          <span className="text-sm text-destructive text-center">{issue}</span>
-        ) : (
-          <button
-            type="button"
-            onClick={() => set_noting(true)}
-            className="max-w-full truncate text-sm text-muted-foreground cursor-pointer transition-colors hover:text-foreground"
-          >
-            {note || "Add note"}
-          </button>
-        )}
+        {issue ? <span className="text-sm text-destructive text-center">{issue}</span> : null}
       </section>
       <Keypad value={value} onChange={set_value} />
       <Actions>
         <FancyButton variant="primary" disabled={!!issue || amount <= 0 || busy} onClick={submit} className={action}>
-          Take payment
+          Charge amount
         </FancyButton>
         <Back label="Back" disabled={busy} onClick={() => navigate(-1)} />
       </Actions>
-      <NoteDialog
-        open={noting}
-        value={note}
-        onClose={() => set_noting(false)}
-        onSave={(text) => {
-          set_note(text);
-          set_noting(false);
-        }}
-      />
     </Frame>
   );
 };

@@ -76,7 +76,7 @@ const Create = ({ busy, country, onSave, onCancel }: Props) => {
       </div>
       {issue && (draft.first_name || draft.email) ? <p className="text-sm text-destructive">{issue}</p> : null}
       <div className="flex gap-3">
-        <FancyButton type="button" variant="ghost" className="h-12 flex-1 font-medium bg-muted border border-border/50 dark:border-0" onClick={onCancel}>
+        <FancyButton type="button" variant="ghost" className="h-12 flex-1 font-medium bg-background dark:bg-muted border border-border/50 dark:border-0" onClick={onCancel}>
           Cancel
         </FancyButton>
         <FancyButton type="submit" variant="primary" className="h-12 flex-1" disabled={!!issue || busy}>

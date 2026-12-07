@@ -29,7 +29,7 @@ const Note = ({ base_currency }: RuntimeProps) => {
 
   if (!id)
     return (
-      <Shell title="Add note" subtitle="Pick an order to leave a note on." action={null} wide={false}>
+      <Shell title="Add note" action={null} wide={false}>
         <Picker
           label="Total"
           amount={(item) => Number(item.order.total) || 0}
@@ -43,7 +43,7 @@ const Note = ({ base_currency }: RuntimeProps) => {
 
   if (!entry)
     return (
-      <Shell title="Add note" subtitle="" action={null} wide={false}>
+      <Shell title="Add note" action={null} wide={false}>
         {entry === null ? <p className="text-sm text-muted-foreground">Order not found.</p> : <Pending text="Loading..." />}
       </Shell>
     );
@@ -66,7 +66,7 @@ const Note = ({ base_currency }: RuntimeProps) => {
   const changed = text.trim() !== (entry.order.customer_note ?? "").trim();
 
   return (
-    <Shell title={`Order #${entry.order.order_number}`} subtitle={name_of(entry.order)} action={null} wide={false}>
+    <Shell title={`Order #${entry.order.order_number}`} action={null} wide={false}>
       <form onSubmit={save} className="flex flex-col gap-4">
         <Textarea
           autoFocus

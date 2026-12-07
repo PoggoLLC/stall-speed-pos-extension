@@ -16,8 +16,7 @@ const today = async () =>
 
 const app: StallExtension = {
   pages: [
-    { index: true, id: "home", ui: "home" },
-    { index: false, id: "charge", ui: "charge" },
+    { index: true, id: "charge", ui: "charge" },
     { index: false, id: "pay", ui: "pay" },
     { index: false, id: "refund", ui: "refund" },
     { index: false, id: "note", ui: "note" },
@@ -25,7 +24,6 @@ const app: StallExtension = {
   ],
   lookup: LOOK_UP,
   handlers: {
-    gross: async () => compact((await today()).gross, session.currency()),
     net: async () => compact((await today()).net, session.currency()),
     outstanding: async () => {
       const [orders, payments] = await Promise.all([db.orders.toArray(), db.payments.toArray()]);

@@ -2,10 +2,12 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { host } from "@use-stall/extensions/host";
 import type { RefundInput, RefundQuote } from "@use-stall/extensions";
-import { FancyButton, Input, Switch, Textarea } from "@use-stall/ui";
+import { FancyButton, Image, Input, Switch, Textarea } from "@use-stall/ui";
+import { StAdd, StMinus, StPackage } from "@use-stall/icons";
 import { toast } from "sonner";
 import Pending from "../../components/pending";
 import Shell from "../../components/shell";
+import Tabs from "../../components/tabs";
 import Field from "../../components/field";
 import Summary, { line } from "../../components/summary";
 import { message_of, useEntry } from "../../lib/data";
@@ -26,25 +28,40 @@ const MODES: { id: Mode; label: string; text: string }[] = [
 
 const Stepper = ({ value, max, onChange }: { value: number; max: number; onChange: (value: number) => void }) => (
   <div className="flex shrink-0 items-center gap-2">
-    <button
+    <FancyButton
+      variant="ghost"
+      size="icon"
+      aria-label="Less"
       type="button"
       disabled={value <= 0}
       onClick={() => onChange(value - 1)}
-      className="size-8 rounded-full bg-muted text-sm disabled:opacity-40"
+      className="size-8 rounded-full bg-muted hover:bg-accent disabled:opacity-40"
     >
-      −
-    </button>
+      <StMinus className="size-3.5" />
+    </FancyButton>
     <span className="w-6 text-center text-sm tabular-nums">{value}</span>
-    <button
+    <FancyButton
+      variant="ghost"
+      size="icon"
+      aria-label="More"
       type="button"
       disabled={value >= max}
       onClick={() => onChange(value + 1)}
-      className="size-8 rounded-full bg-muted text-sm disabled:opacity-40"
+      className="size-8 rounded-full bg-muted hover:bg-accent disabled:opacity-40"
     >
-      +
-    </button>
+      <StAdd className="size-3.5" />
+    </FancyButton>
   </div>
 );
+
+const Thumb = ({ src, alt }: { src: string; alt: string }) =>
+  src ? (
+    <Image src={src} alt={alt} className="size-9 border border-border ring-0 ring-offset-0 shadow-none" />
+  ) : (
+    <span className="size-9 shrink-0 flex items-center justify-center rounded-md border border-border bg-muted text-muted-foreground">
+      <StPackage className="size-4" />
+    </span>
+  );
 
 const OrderRefund = ({ id, base }: { id: string; base: string }) => {
   const navigate = useNavigate();
@@ -94,12 +111,13 @@ const OrderRefund = ({ id, base }: { id: string; base: string }) => {
 
   if (!entry)
     return (
-      <Shell title="Refund" subtitle="" action={null} wide={false}>
+      <Shell title="Refund" action={null} wide={false}>
         {entry === null ? <p className="text-sm text-muted-foreground">Order not found.</p> : <Pending text="Loading..." />}
       </Shell>
     );
 
   const currency = quote?.currency || entry.order.currency || base;
+  const thumbs = new Map((entry.order.line_items ?? []).map((item) => [item.id, item.thumbnail]));
   const issue = quote?.issues[0] ?? "";
   const picked = mode === "amount" ? number_of(amount) > 0 : input.line_items?.length;
   const ready = !!quote && !issue && !!reason.trim() && !!picked && (quote?.amount ?? 0) > 0;
@@ -120,27 +138,17 @@ const OrderRefund = ({ id, base }: { id: string; base: string }) => {
   };
 
   return (
-    <Shell title={`Order #${entry.order.order_number}`} subtitle="Refund" action={null} wide={false}>
+    <Shell title={`Order #${entry.order.order_number}`} action={null} wide={false}>
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
-          {MODES.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => set_mode(item.id)}
-              className={`h-9 rounded-lg text-sm font-medium ${mode === item.id ? "bg-background shadow-sm" : "text-muted-foreground"}`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
+        <Tabs value={mode} options={MODES} onChange={set_mode} />
         <p className="text-xs text-muted-foreground">{MODES.find((item) => item.id === mode)?.text}</p>
 
         {mode === "line_items" ? (
-          <div className="flex flex-col gap-1">
+          <div className="my-2 flex flex-col gap-1">
             {(quote?.lines ?? []).map((item) => (
-              <div key={item.id} className="flex items-center justify-between gap-3 rounded-xl px-3 py-2">
-                <div className="min-w-0">
+              <div key={item.id} className="flex items-center gap-3 py-2">
+                <Thumb src={thumbs.get(item.id) ?? ""} alt={item.name} />
+                <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{item.name}</p>
                   <p className="text-xs text-muted-foreground">
                     {money(item.unit, currency)} · {item.available > 0 ? `${item.available} left` : "All refunded"}
@@ -153,7 +161,7 @@ const OrderRefund = ({ id, base }: { id: string; base: string }) => {
                 />
               </div>
             ))}
-            <label className="mt-2 flex items-center justify-between gap-3 rounded-2xl border border-border bg-background shadow-xs px-4 py-3">
+            <label className="mt-5 flex items-center justify-between gap-3 rounded-10 border border-border bg-background shadow-xs px-4 py-3">
               <span>
                 <span className="block text-sm font-medium">Restock items</span>
                 <span className="block text-xs text-muted-foreground">
@@ -170,7 +178,7 @@ const OrderRefund = ({ id, base }: { id: string; base: string }) => {
               inputMode="decimal"
               onChange={(event) => set_amount(event.target.value)}
               placeholder={quote ? quote.refundable.toFixed(2) : "0.00"}
-              className="h-11 rounded-xl"
+              className="h-11 rounded-10"
             />
           </Field>
         )}
@@ -189,7 +197,7 @@ const OrderRefund = ({ id, base }: { id: string; base: string }) => {
           <div className="flex flex-col gap-2">
             <p className="text-xs font-medium text-muted-foreground">Refund to</p>
             {quote.allocations.map((allocation) => (
-              <div key={allocation.payment_id} className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-background shadow-xs px-4 py-3 text-sm">
+              <div key={allocation.payment_id} className="flex items-center justify-between gap-3 rounded-10 border border-border bg-background shadow-xs px-4 py-3 text-sm">
                 <span className="truncate">
                   {allocation.route === "provider"
                     ? `Refunds to ${allocation.name}`
@@ -214,8 +222,8 @@ const OrderRefund = ({ id, base }: { id: string; base: string }) => {
 
         {error || (issue && picked) ? <p className="text-sm text-destructive">{error || issue}</p> : null}
 
-        <FancyButton type="submit" variant="primary" className="h-12 w-full" disabled={!ready || busy}>
-          {busy ? "Refunding..." : `Refund ${money(quote?.amount ?? 0, currency)}`}
+        <FancyButton type="submit" variant="primary" className="h-12 w-full font-medium" disabled={!ready || busy}>
+          {busy ? "Refunding..." : "Refund"}
         </FancyButton>
       </form>
     </Shell>

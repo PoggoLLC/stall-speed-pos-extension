@@ -4,6 +4,7 @@ import { host } from "@use-stall/extensions/host";
 import type { RuntimeProps } from "@use-stall/types";
 import { FancyButton } from "@use-stall/ui";
 import { toast } from "sonner";
+import { StEdit } from "@use-stall/icons";
 import NoteDialog from "../../components/note";
 import { Actions, Back, Figure, Frame, Keypad, Pills, action } from "../../components/pad";
 import { figure, input_of, money, number_of, round } from "../../lib/money";
@@ -42,18 +43,19 @@ const Charge = ({ base_currency }: RuntimeProps) => {
   return (
     <Frame>
       <section className="flex flex-col items-center gap-4">
+        <button
+          type="button"
+          onClick={() => set_noting(true)}
+          className="max-w-full flex items-center gap-1.5 text-sm text-foreground cursor-pointer"
+        >
+          <span className="max-w-32 truncate capitalize">{note || "Add note"}</span>
+          <StEdit className="size-3.5 shrink-0" />
+        </button>
         <Figure label="" segments={figure(value, currency)} />
         <Pills
           items={QUICK.map((item) => ({ label: money(item, currency), value: input_of(item), active: amount === item }))}
           onPick={set_value}
         />
-        <button
-          type="button"
-          onClick={() => set_noting(true)}
-          className="max-w-full truncate text-sm text-muted-foreground cursor-pointer transition-colors hover:text-foreground"
-        >
-          {note || "Add note"}
-        </button>
       </section>
       <Keypad value={value} onChange={set_value} />
       <Actions>

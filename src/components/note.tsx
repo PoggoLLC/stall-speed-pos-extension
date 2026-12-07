@@ -1,5 +1,5 @@
 import React from "react";
-import { Dialog, DialogFooter, DialogHeader, DialogPopup, DialogTitle, FancyButton, Textarea } from "@use-stall/ui";
+import { Dialog, DialogFooter, DialogPopup, FancyButton, Textarea } from "@use-stall/ui";
 
 type Props = {
   open: boolean;
@@ -16,23 +16,23 @@ const NoteDialog = ({ open, value, onClose, onSave }: Props) => {
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
-      <DialogPopup>
-        <DialogHeader>
-          <DialogTitle>Add note</DialogTitle>
-        </DialogHeader>
-        <div className="px-6">
-          <Textarea
-            autoFocus
-            value={text}
-            maxLength={500}
-            onChange={(event) => set_text(event.target.value)}
-            placeholder="e.g. Table 4, Invoice #123..."
-            className="h-24"
-          />
-        </div>
-        <DialogFooter>
-          <FancyButton variant="primary" className="h-11 w-full" onClick={() => onSave(text.trim())}>
-            Save note
+      <DialogPopup showCloseButton={false}>
+        <Textarea
+          autoFocus
+          aria-label="Note"
+          value={text}
+          maxLength={500}
+          onChange={(event) => set_text(event.target.value)}
+          onKeyDown={(event) => event.stopPropagation()}
+          placeholder="e.g. Table 4, Invoice #123..."
+          className="h-32 rounded-none border-0 bg-transparent px-6 py-5 text-base shadow-none focus-visible:ring-0"
+        />
+        <DialogFooter className="justify-start!">
+          <FancyButton variant="neutral" size="small" className="w-full max-sm:bg-accent sm:w-24" onClick={onClose}>
+            Cancel
+          </FancyButton>
+          <FancyButton variant="primary" size="small" className="w-full sm:w-24" onClick={() => onSave(text.trim())}>
+            Save
           </FancyButton>
         </DialogFooter>
       </DialogPopup>

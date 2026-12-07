@@ -21,7 +21,7 @@ export const Back = ({ label, disabled, onClick }: { label: string; disabled: bo
     variant="ghost"
     disabled={disabled}
     onClick={onClick}
-    className={cn(action, "bg-muted border border-border/50 dark:border-0")}
+    className={cn(action, "bg-background dark:bg-muted border border-border/50 dark:border-0")}
   >
     {label}
   </FancyButton>
