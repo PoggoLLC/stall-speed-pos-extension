@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import Pending from "../../components/pending";
 import Shell from "../../components/shell";
 import Field from "../../components/field";
-import Summary, { line } from "../../components/summary";
+import Summary, { Placeholder, line } from "../../components/summary";
 import { message_of } from "../../lib/data";
 import { CENT, date, money, number_of, round } from "../../lib/money";
 
@@ -118,10 +118,12 @@ const PaymentRefund = ({ id }: { id: string }) => {
               line("Refunding now", money(value, currency), true),
             ]}
           />
-        ) : null}
+        ) : error ? null : (
+          <Placeholder rows={3} />
+        )}
         {error || issue ? <p className="text-sm text-destructive">{error || issue}</p> : null}
-        <FancyButton type="submit" variant="primary" className="h-12 w-full font-medium" disabled={!ready || busy}>
-          {busy ? "Refunding..." : "Refund"}
+        <FancyButton type="submit" variant="primary" className="h-12 w-full font-medium" loading={busy} disabled={!ready || busy}>
+          Refund
         </FancyButton>
       </form>
     </Shell>

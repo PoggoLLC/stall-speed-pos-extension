@@ -2,14 +2,14 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { host } from "@use-stall/extensions/host";
 import type { RefundInput, RefundQuote } from "@use-stall/extensions";
-import { FancyButton, Image, Input, Switch, Textarea } from "@use-stall/ui";
+import { FancyButton, Image, Input, Skeleton, Switch, Textarea } from "@use-stall/ui";
 import { StAdd, StMinus, StPackage } from "@use-stall/icons";
 import { toast } from "sonner";
 import Pending from "../../components/pending";
 import Shell from "../../components/shell";
 import Tabs from "../../components/tabs";
 import Field from "../../components/field";
-import Summary, { line } from "../../components/summary";
+import Summary, { Placeholder, line } from "../../components/summary";
 import { message_of, useEntry } from "../../lib/data";
 import { money, number_of } from "../../lib/money";
 
@@ -62,6 +62,23 @@ const Thumb = ({ src, alt }: { src: string; alt: string }) =>
       <StPackage className="size-4" />
     </span>
   );
+
+const Lines = () => (
+  <React.Fragment>
+    {[0, 1].map((index) => (
+      <div key={index} className="flex items-center gap-3 py-2">
+        <Skeleton className="size-9 shrink-0 rounded-md" />
+        <div className="flex flex-1 flex-col gap-1.5">
+          <Skeleton className="h-3.5 w-28 rounded-sm" />
+          <Skeleton className="h-3 w-20 rounded-sm" />
+        </div>
+        <Skeleton className="size-8 rounded-full" />
+        <Skeleton className="h-3.5 w-6 rounded-sm" />
+        <Skeleton className="size-8 rounded-full" />
+      </div>
+    ))}
+  </React.Fragment>
+);
 
 const OrderRefund = ({ id, base }: { id: string; base: string }) => {
   const navigate = useNavigate();
@@ -145,6 +162,7 @@ const OrderRefund = ({ id, base }: { id: string; base: string }) => {
 
         {mode === "line_items" ? (
           <div className="my-2 flex flex-col gap-1">
+            {!quote && !error ? <Lines /> : null}
             {(quote?.lines ?? []).map((item) => (
               <div key={item.id} className="flex items-center gap-3 py-2">
                 <Thumb src={thumbs.get(item.id) ?? ""} alt={item.name} />
@@ -218,12 +236,14 @@ const OrderRefund = ({ id, base }: { id: string; base: string }) => {
               line("Left to refund", money(Math.max(quote.refundable - quote.amount, 0), currency)),
             ]}
           />
-        ) : null}
+        ) : error ? null : (
+          <Placeholder rows={4} />
+        )}
 
         {error || (issue && picked) ? <p className="text-sm text-destructive">{error || issue}</p> : null}
 
-        <FancyButton type="submit" variant="primary" className="h-12 w-full font-medium" disabled={!ready || busy}>
-          {busy ? "Refunding..." : "Refund"}
+        <FancyButton type="submit" variant="primary" className="h-12 w-full font-medium" loading={busy} disabled={!ready || busy}>
+          Refund
         </FancyButton>
       </form>
     </Shell>
