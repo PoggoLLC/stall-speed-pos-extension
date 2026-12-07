@@ -27,7 +27,7 @@ const NoteDialog = ({ open, value, onClose, onSave }: Props) => {
             maxLength={500}
             onChange={(event) => set_text(event.target.value)}
             placeholder="e.g. Table 4, Invoice #123..."
-            className="min-h-24"
+            className="h-24"
           />
         </div>
         <DialogFooter>

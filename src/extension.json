@@ -2,21 +2,13 @@
   "$schema": "../node_modules/@use-stall/extensions/schema/extension.schema.json",
   "id": "speed-pos",
   "name": "Speed POS",
-  "description": "Charge an amount, take payments for orders, refund orders and payments, and add customers and notes to orders",
-  "keywords": [
-    "pos",
-    "charge",
-    "payments",
-    "refunds",
-    "orders"
-  ],
+  "description": "A point of sale for collecting payments quickly in person. Ideal for merchants who sell services or products that change from sale to sale, and don't need a product catalog.",
+  "keywords": ["pos", "charge", "payments", "refunds", "orders"],
   "icon": "/assets/icon.png",
-  "color": "#16A34A",
-  "version": "0.0.1",
+  "color": "#606c38",
+  "version": "0.0.2",
   "host": "2026-12",
-  "authors": [
-    "Stall"
-  ],
+  "authors": ["Stall"],
   "entrypoint": {
     "id": "home",
     "type": "page"
@@ -78,7 +70,7 @@
     },
     {
       "id": "outstanding",
-      "title": "Outstanding payments",
+      "title": "Outstanding",
       "icon": "",
       "type": "value",
       "configs": {

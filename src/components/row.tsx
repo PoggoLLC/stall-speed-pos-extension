@@ -12,7 +12,7 @@ const Row = ({ title, detail, label, value, onPick }: Props) => (
   <button
     type="button"
     onClick={onPick}
-    className="flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left transition-colors hover:bg-muted/60"
+    className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left cursor-pointer transition-colors hover:bg-muted"
   >
     <span className="min-w-0">
       <span className="block truncate text-sm font-medium">{title}</span>

@@ -33,7 +33,7 @@ const Charges = ({ onPick }: { onPick: (id: string) => void }) => {
     <div className="flex flex-col gap-3">
       <Search value={query} onChange={set_query} placeholder="Search by method, note or amount" />
       {list.length ? (
-        <div className="flex flex-col">
+        <div className="flex flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-xs divide-y divide-border">
           {list.map((row) => (
             <Row
               key={row.payment.id}
@@ -66,7 +66,7 @@ const Refund = ({ base_currency }: RuntimeProps) => {
 
   return (
     <Shell title="Refund" subtitle="Refund an order, or a charge that has no order." action={null} wide={false}>
-      <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted/60 p-1">
+      <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
         {(["orders", "payments"] as Tab[]).map((item) => (
           <button
             key={item}

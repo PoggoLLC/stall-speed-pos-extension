@@ -30,7 +30,7 @@ const Stepper = ({ value, max, onChange }: { value: number; max: number; onChang
       type="button"
       disabled={value <= 0}
       onClick={() => onChange(value - 1)}
-      className="size-8 rounded-full bg-muted/70 text-sm disabled:opacity-40"
+      className="size-8 rounded-full bg-muted text-sm disabled:opacity-40"
     >
       −
     </button>
@@ -39,7 +39,7 @@ const Stepper = ({ value, max, onChange }: { value: number; max: number; onChang
       type="button"
       disabled={value >= max}
       onClick={() => onChange(value + 1)}
-      className="size-8 rounded-full bg-muted/70 text-sm disabled:opacity-40"
+      className="size-8 rounded-full bg-muted text-sm disabled:opacity-40"
     >
       +
     </button>
@@ -122,7 +122,7 @@ const OrderRefund = ({ id, base }: { id: string; base: string }) => {
   return (
     <Shell title={`Order #${entry.order.order_number}`} subtitle="Refund" action={null} wide={false}>
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted/60 p-1">
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
           {MODES.map((item) => (
             <button
               key={item.id}
@@ -153,7 +153,7 @@ const OrderRefund = ({ id, base }: { id: string; base: string }) => {
                 />
               </div>
             ))}
-            <label className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-muted/50 px-4 py-3">
+            <label className="mt-2 flex items-center justify-between gap-3 rounded-2xl border border-border bg-background shadow-xs px-4 py-3">
               <span>
                 <span className="block text-sm font-medium">Restock items</span>
                 <span className="block text-xs text-muted-foreground">
@@ -189,7 +189,7 @@ const OrderRefund = ({ id, base }: { id: string; base: string }) => {
           <div className="flex flex-col gap-2">
             <p className="text-xs font-medium text-muted-foreground">Refund to</p>
             {quote.allocations.map((allocation) => (
-              <div key={allocation.payment_id} className="flex items-center justify-between gap-3 rounded-xl bg-muted/50 px-4 py-3 text-sm">
+              <div key={allocation.payment_id} className="flex items-center justify-between gap-3 rounded-2xl border border-border bg-background shadow-xs px-4 py-3 text-sm">
                 <span className="truncate">
                   {allocation.route === "provider"
                     ? `Refunds to ${allocation.name}`

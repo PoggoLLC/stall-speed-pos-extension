@@ -31,7 +31,7 @@ const Picker = ({ label, amount, include, empty, base, onPick }: Props) => {
     <div className="flex flex-col gap-3">
       <Search value={query} onChange={set_query} placeholder="Search by order number or customer" />
       {list.length ? (
-        <div className="flex flex-col">
+        <div className="flex flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-xs divide-y divide-border">
           {list.map((entry) => {
             const currency = entry.order.currency || base;
             const name = name_of(entry.order);

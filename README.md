@@ -1,6 +1,6 @@
 # Speed POS
 
-Quick payment actions for Stall Flex, built on `@use-stall/extensions`.
+A point of sale for collecting payments quickly in person. Ideal for merchants who sell services or products that change from sale to sale, and don't need a product catalog. Built on `@use-stall/extensions`.
 
 ## What it does
 

@@ -74,7 +74,7 @@ const Note = ({ base_currency }: RuntimeProps) => {
           maxLength={1000}
           onChange={(event) => set_text(event.target.value)}
           placeholder="e.g. Table 4, Invoice #123..."
-          className="min-h-32"
+          className="h-32"
         />
         <FancyButton type="submit" variant="primary" className="h-12 w-full" disabled={!changed || busy}>
           {busy ? "Saving..." : "Save note"}

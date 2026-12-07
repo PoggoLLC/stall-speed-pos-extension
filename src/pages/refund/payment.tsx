@@ -104,7 +104,7 @@ const PaymentRefund = ({ id }: { id: string }) => {
                   key={item.id}
                   type="button"
                   onClick={() => set_tender(item.id)}
-                  className={`h-9 rounded-full px-4 text-sm font-medium ${tender === item.id ? "bg-primary text-primary-foreground" : "bg-muted/70"}`}
+                  className={`h-9 rounded-full px-4 text-sm font-medium ${tender === item.id ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}
                 >
                   {item.title}
                 </button>

@@ -112,13 +112,13 @@ const Customer = ({ base_currency }: RuntimeProps) => {
       <button
         type="button"
         onClick={() => set_creating(true)}
-        className="flex items-center gap-3 rounded-xl bg-muted/50 px-4 py-3 text-left text-sm font-medium transition-colors hover:bg-muted"
+        className="flex items-center gap-3 rounded-2xl border border-border bg-background shadow-xs px-4 py-3 text-left text-sm font-medium cursor-pointer transition-colors hover:bg-muted"
       >
-        <StUserAdd className="size-5 text-primary" />
+        <StUserAdd className="size-5 text-muted-foreground" />
         Create customer
       </button>
       {list.length ? (
-        <div className="flex flex-col">
+        <div className="flex flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-xs divide-y divide-border">
           {list.map((customer) => (
             <Row
               key={customer.id}

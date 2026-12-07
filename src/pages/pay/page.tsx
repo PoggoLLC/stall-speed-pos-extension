@@ -2,15 +2,15 @@ import React from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { host } from "@use-stall/extensions/host";
 import type { RuntimeProps } from "@use-stall/types";
-import { FancyButton, Input, Textarea } from "@use-stall/ui";
+import { FancyButton } from "@use-stall/ui";
 import { toast } from "sonner";
+import NoteDialog from "../../components/note";
 import Pending from "../../components/pending";
 import Shell from "../../components/shell";
 import Picker, { due } from "../../components/picker";
-import Field from "../../components/field";
-import Summary, { line } from "../../components/summary";
+import { Actions, Back, Figure, Frame, Keypad, Pills, action } from "../../components/pad";
 import { is_closed, name_of } from "../../lib/ledger";
-import { CENT, money, number_of, round } from "../../lib/money";
+import { CENT, figure, input_of, money, number_of, round } from "../../lib/money";
 import { message_of, useEntry } from "../../lib/data";
 
 const { pay } = host;
@@ -20,27 +20,28 @@ const PayOrder = ({ base_currency }: RuntimeProps) => {
   const [params, set_params] = useSearchParams();
   const id = params.get("id") ?? "";
   const entry = useEntry(id);
-  const [amount, set_amount] = React.useState("");
+  const [value, set_value] = React.useState("");
   const [note, set_note] = React.useState("");
+  const [noting, set_noting] = React.useState(false);
   const [busy, set_busy] = React.useState(false);
   const filled = React.useRef("");
 
   React.useEffect(() => {
     if (!entry || filled.current === entry.order.id) return;
     filled.current = entry.order.id;
-    set_amount(entry.due.toFixed(2));
+    set_value(input_of(round(entry.due)));
   }, [entry]);
 
   if (!id)
     return (
-      <Shell title="Pay for order" subtitle="Pick an order to collect payment." action={null} wide={false}>
+      <Shell title="Pay for order" subtitle="Pick an order to collect payment" action={null} wide={false}>
         <Picker
           label="Due"
           amount={(item) => item.due}
           include={due}
           base={base_currency}
           empty={{ title: "No payable orders", text: "Orders with a balance left to pay show here." }}
-          onPick={(value) => set_params({ id: value })}
+          onPick={(next) => set_params({ id: next })}
         />
       </Shell>
     );
@@ -48,35 +49,34 @@ const PayOrder = ({ base_currency }: RuntimeProps) => {
   if (!entry)
     return (
       <Shell title="Pay for order" subtitle="" action={null} wide={false}>
-        {entry === null ? <p className="text-sm text-muted-foreground">Order not found.</p> : <Pending text="Loading..." />}
+        {entry === null ? (
+          <p className="text-sm text-muted-foreground text-center">Order not found.</p>
+        ) : (
+          <Pending text="Loading..." />
+        )}
       </Shell>
     );
 
   const { order } = entry;
   const currency = order.currency || base_currency;
-  const value = round(number_of(amount));
+  const amount = round(number_of(value));
+  const left = round(entry.due);
   const issue = is_closed(order)
     ? "This order can't take payments"
-    : entry.due <= CENT
+    : left <= CENT
       ? "Nothing is due on this order"
-      : value <= 0
-        ? "Enter an amount"
-        : value > entry.due + CENT
-          ? `You can take up to ${money(entry.due, currency)}`
-          : "";
+      : amount > left + CENT
+        ? `You can take up to ${money(left, currency)}`
+        : "";
+  const half = round(left / 2);
+  const pills = [left, ...(half >= 1 && half < left ? [half] : [])];
+  const name = name_of(order);
 
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (issue || busy) return;
+  const submit = async () => {
+    if (issue || amount <= 0 || busy) return;
     set_busy(true);
     try {
-      const result = await pay({
-        order_id: order.id,
-        amount: value,
-        currency,
-        note: note.trim(),
-        done: () => navigate(-1),
-      });
+      const result = await pay({ order_id: order.id, amount, currency, note, done: () => navigate(-1) });
       if (result.status === "pending") toast.info("The payment is pending. It will update once it settles.");
     } catch (error) {
       toast.error(message_of(error, "Couldn't start the payment"));
@@ -85,36 +85,43 @@ const PayOrder = ({ base_currency }: RuntimeProps) => {
     }
   };
 
-  const name = name_of(order);
-
   return (
-    <Shell title={`Order #${order.order_number}`} subtitle={name} action={null} wide={false}>
-      <Summary
-        lines={[
-          line("Total", money(number_of(order.total), currency)),
-          line("Paid", money(entry.paid, currency)),
-          line("Due", money(entry.due, currency), true),
-        ]}
-      />
-      <form onSubmit={submit} className="flex flex-col gap-4">
-        <Field label="Amount" required hint="">
-          <Input value={amount} inputMode="decimal" onChange={(event) => set_amount(event.target.value)} className="h-11 rounded-xl" />
-        </Field>
-        <Field label="Note" required={false} hint="Saved on the payment.">
-          <Textarea
-            value={note}
-            maxLength={500}
-            onChange={(event) => set_note(event.target.value)}
-            placeholder="e.g. Deposit, Invoice #123..."
-            className="min-h-20"
-          />
-        </Field>
-        {issue && amount ? <p className="text-sm text-destructive">{issue}</p> : null}
-        <FancyButton type="submit" variant="primary" className="h-12 w-full" disabled={!!issue || busy}>
-          {busy ? "Opening payment..." : `Take ${money(value, currency)}`}
+    <Frame>
+      <section className="flex flex-col items-center gap-4">
+        <Figure label={`#${order.order_number}${name ? ` · ${name}` : ""}`} segments={figure(value, currency)} />
+        <Pills
+          items={pills.map((item) => ({ label: money(item, currency), value: input_of(item), active: amount === item }))}
+          onPick={set_value}
+        />
+        {issue ? (
+          <span className="text-sm text-destructive text-center">{issue}</span>
+        ) : (
+          <button
+            type="button"
+            onClick={() => set_noting(true)}
+            className="max-w-full truncate text-sm text-muted-foreground cursor-pointer transition-colors hover:text-foreground"
+          >
+            {note || "Add note"}
+          </button>
+        )}
+      </section>
+      <Keypad value={value} onChange={set_value} />
+      <Actions>
+        <FancyButton variant="primary" disabled={!!issue || amount <= 0 || busy} onClick={submit} className={action}>
+          Take payment
         </FancyButton>
-      </form>
-    </Shell>
+        <Back label="Back" disabled={busy} onClick={() => navigate(-1)} />
+      </Actions>
+      <NoteDialog
+        open={noting}
+        value={note}
+        onClose={() => set_noting(false)}
+        onSave={(text) => {
+          set_note(text);
+          set_noting(false);
+        }}
+      />
+    </Frame>
   );
 };
 

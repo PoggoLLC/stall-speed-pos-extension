@@ -3,7 +3,7 @@ import type { UnifiedCustomerType, UnifiedOrderType, UnifiedPaymentCollectionTyp
 import { charges, entries, entry_of, is_orderless } from "../src/lib/ledger";
 import { outstanding, sales, start_of_day } from "../src/lib/stats";
 import { billing_of, customer_of, fill, problem, BLANK } from "../src/lib/customers";
-import { cents_to_amount, compact } from "../src/lib/money";
+import { compact, figure, key, money } from "../src/lib/money";
 
 const RATES = { base: "USD", rates: { USD: 1, ZAR: 20 } };
 const NOW = "2026-12-06T12:00:00.000Z";
@@ -131,9 +131,17 @@ describe("customers", () => {
 });
 
 describe("money", () => {
-  test("reads keypad digits as cents", () => {
-    expect(cents_to_amount("1250")).toBe(12.5);
-    expect(cents_to_amount("")).toBe(0);
+  test("keypad input keeps two decimals and one dot", () => {
+    const typed = (keys: string[]) => keys.reduce(key, "");
+    expect(typed(["1", "2", ".", "5", "0", "9"])).toBe("12.50");
+    expect(typed([".", ".", "5"])).toBe("0.5");
+    expect(typed(["0", "7"])).toBe("7");
+  });
+
+  test("formats like Flex regardless of browser locale", () => {
+    expect(money(1234.5, "ZAR")).toMatch(/^R\s1,234\.50$/);
+    expect(money(10, "USD")).toBe("$10.00");
+    expect(figure("12.5", "USD").map((part) => part.text).join("")).toBe("$12.50");
   });
 
   test("formats compact amounts short enough for a widget", () => {
